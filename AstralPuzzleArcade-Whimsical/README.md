@@ -15,7 +15,7 @@ Astral Gardens is only a small part of a 2D platformer, starting as a standalone
 | **Forgotten Steps** | Watch the stepping stones glow, then repeat the pattern from memory. |
 | **The Oracle's Riddles** | Type answers to three riddles and ask the guide for hints. |
 | **Maze of the Ancients** | Hold WASD or the arrow keys to move smoothly through a dark maze. Your lantern reveals visited rooms as you search for the artifact. |
-| **Jeopardy Challenge** | Choose a category and answer questions for points. |
+| **Jeopardy Challenge** | Earn 1,000 points from correct answers across categories. Questions are worth 100, 200, or 300 points; wrong answers earn nothing, and completed questions cannot be used to earn points again. |
 | **Catapult Siege** | Aim magical shots at three separated towers. Break timber and armored stone, defeat the guardians, then recover the unshielded artifact within seven shots. |
 | **Symbol Sudoku** | Fill a 6×6 grid with six garden symbols, with no repeats in any row, column, or 2×3 box. Fixed clues, conflict highlights, undo, and guide hints help you solve it. |
 

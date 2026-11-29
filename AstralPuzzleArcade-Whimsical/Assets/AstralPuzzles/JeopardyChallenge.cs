@@ -179,7 +179,8 @@ public static class JeopardyChallenge {
     static int    activePoints;
     static int    activeRow;
     static int    totalScore;
-    static bool[] answered;
+    const int TargetScore = 1000;
+    static int[,] results;
 
     static int    chosenAnswer;
     static bool   answeredThisQ;
@@ -196,12 +197,12 @@ public static class JeopardyChallenge {
     public static void Reset() {
         phase         = Phase.PickCategory;
         solved        = false;
-        feedback      = "CHOOSE A CATEGORY TO BEGIN.";
+        feedback      = "Earn 1000 points from correct answers across categories.";
         catIndex      = 0;
         activePoints  = 0;
         activeRow     = 0;
         totalScore    = 0;
-        answered      = new bool[3];
+        results       = new int[CategoryNames.Length,3];
         chosenAnswer  = -1;
         answeredThisQ = false;
         wasCorrect    = false;
@@ -236,7 +237,7 @@ public static class JeopardyChallenge {
         py += 20;
         GardenPixels.Fill(new Rect(px, py, pw, 2), GardenPixels.Moss);
         py += 6;
-        GardenPixels.Text(new Rect(px, py, pw, 22), totalScore + " PTS", 2, GardenPixels.Cream);
+        GardenPixels.Text(new Rect(px, py, pw, 22), totalScore + " / " + TargetScore + " PTS", 2, GardenPixels.Cream);
         py += 34;
 
         if(phase == Phase.Question && !answeredThisQ) {
@@ -251,9 +252,13 @@ public static class JeopardyChallenge {
             py += 126;
         }
 
-        if(solved) {
-            GardenPixels.Sprite("star", new Vector2(PanelArea.x + PanelArea.width * 0.5f, py + 30), 3);
+        if(!solved) {
+            if(phase==Phase.PickCategory)
+                GardenPixels.Text(new Rect(px,365,pw,130),"Reach 1000 points to complete the garden. Scores carry between categories. Each question scores only once.",1,GardenPixels.Cream);
+            if(phase==Phase.Board && GardenPixels.Button(new Rect(px,506,pw,36),"OTHER CATEGORIES",true,false,1)) BackToCategories();
+            if(GardenPixels.Button(new Rect(px,556,pw,36),"RESTART CHALLENGE",true,false,1)) Reset();
         }
+
     }
 
     public static void RequestHint() {
@@ -269,7 +274,7 @@ public static class JeopardyChallenge {
 
         GardenPixels.Text(
             new Rect(BoardArea.x + 10, BoardArea.y + 12, BoardArea.width - 20, 22),
-            "CHOOSE YOUR CATEGORY",
+            "CHOOSE A CATEGORY - GOAL: 1000 POINTS",
             2, GardenPixels.Gold, true);
 
         float btnW   = 268f;
@@ -286,15 +291,10 @@ public static class JeopardyChallenge {
             float by = startY + row * (btnH + gapY);
             Rect r = new Rect(bx, by, btnW, btnH);
 
-            if(GardenPixels.Button(r, CategoryNames[i], true, false, 2)) {
-                catIndex     = i;
-                answered     = new bool[3];
-                totalScore   = 0;
-                hintText     = "";
-                showHint     = false;
-                feedback     = "CATEGORY: " + CategoryNames[i] + ". PICK A POINT VALUE.";
-                phase        = Phase.Board;
-            }
+            bool done=CategoryDone(i);
+            string label=CategoryNames[i]+(done?"\nFinished":"");
+            if(GardenPixels.Button(r,label,!done && !solved,false,2)) SelectCategory(i);
+
         }
     }
 
@@ -315,33 +315,61 @@ public static class JeopardyChallenge {
 
         for(int i = 0; i < 3; i++) {
             Rect r = new Rect(startX, startY + i * (btnH + gapY), btnW, btnH);
-            bool done = answered[i];
-            string label = done ? "ANSWERED" : PointValues[i] + " POINTS";
+            bool done = results[catIndex,i]!=0;
+            string label = results[catIndex,i]==2 ? "CORRECT +"+PointValues[i] : done ? "MISSED - 0 POINTS" : PointValues[i] + " POINTS";
 
-            if(GardenPixels.Button(r, label, !done, done, 2) && !done) {
-                activeRow     = i;
-                activePoints  = PointValues[i];
-                chosenAnswer  = -1;
-                answeredThisQ = false;
-                wasCorrect    = false;
-                showHint      = false;
-                hintText      = "";
-                feedback      = "QUESTION FOR " + activePoints + " POINTS.";
-                phase         = Phase.Question;
-            }
+            if(GardenPixels.Button(r,label,!done && !solved,results[catIndex,i]==2,2,results[catIndex,i]==1)) SelectQuestion(i);
         }
+        GardenPixels.Text(new Rect(BoardArea.x+20,BoardArea.y+310,BoardArea.width-40,26),
+            totalScore+" / "+TargetScore+" points",2,GardenPixels.Cream,true);
+        if(!solved && GardenPixels.Button(new Rect(BoardArea.x+150,BoardArea.y+344,300,36),"CHOOSE ANOTHER CATEGORY",true,false,1)) BackToCategories();
+    }
 
-        bool allDone = answered[0] && answered[1] && answered[2];
-        if(allDone) {
-            GardenPixels.Text(
-                new Rect(BoardArea.x + 20, BoardArea.y + 310, BoardArea.width - 40, 30),
-                "TOTAL SCORE: " + totalScore + " POINTS",
-                2, GardenPixels.Cream, true);
-            GardenPixels.Sprite("star", new Vector2(BoardArea.x + 60, BoardArea.y + 345), 3);
-            GardenPixels.Sprite("star", new Vector2(BoardArea.x + 540, BoardArea.y + 345), 3);
-            solved   = true;
-            feedback = "WELL DONE! FINAL SCORE: " + totalScore + " POINTS.";
-        }
+    static bool CategoryDone(int category) {
+        for(int r=0;r<3;r++) if(results[category,r]==0) return false;
+        return true;
+    }
+
+    static void SelectCategory(int category) {
+        if(solved || category<0 || category>=CategoryNames.Length || CategoryDone(category)) return;
+        catIndex=category; showHint=false; hintText="";phase=Phase.Board;
+        feedback="Category: "+CategoryNames[category]+". Your score carries over.";
+    }
+
+    static void SelectQuestion(int row) {
+        if(solved || phase!=Phase.Board || row<0 || row>=3 || results[catIndex,row]!=0) return;
+        activeRow=row;activePoints=PointValues[row];chosenAnswer=-1;
+        answeredThisQ=false;wasCorrect=false;showHint=false;hintText="";
+        phase=Phase.Question;feedback="Question for "+activePoints+" points.";
+    }
+
+    static void SubmitAnswer(int choice) {
+        if(solved || phase!=Phase.Question || answeredThisQ || results[catIndex,activeRow]!=0 || choice<0 || choice>=4) return;
+        chosenAnswer=choice;answeredThisQ=true;
+        wasCorrect=choice==Bank[catIndex,activeRow].correct;
+        results[catIndex,activeRow]=wasCorrect?2:1;
+        if(wasCorrect) {
+            totalScore+=activePoints;
+            feedback="Correct! +"+activePoints+" points. Total: "+totalScore+" / "+TargetScore+".";
+        } else feedback="Incorrect. No points earned. Read the explanation, then keep trying.";
+    }
+
+    static void BackToCategories() {
+        phase=Phase.PickCategory;showHint=false;hintText="";
+        int available=0;
+        for(int c=0;c<CategoryNames.Length;c++) for(int r=0;r<3;r++) if(results[c,r]==0)available+=PointValues[r];
+        feedback=totalScore+available<TargetScore
+            ? "Not enough points remain to pass. Restart the challenge to try again."
+            : "You need "+Mathf.Max(0,TargetScore-totalScore)+" more points. Choose another category.";
+    }
+
+    static void ContinueAfterAnswer() {
+        if(!answeredThisQ || phase!=Phase.Question) return;
+        showHint=false;hintText="";
+        if(totalScore>=TargetScore) {
+            solved=true;phase=Phase.Board;feedback="Challenge completed! You earned "+totalScore+" points.";
+        } else if(CategoryDone(catIndex)) BackToCategories();
+        else { phase=Phase.Board;feedback="Keep going. Only correct answers earn points."; }
     }
 
     static void DrawQuestion() {
@@ -360,7 +388,6 @@ public static class JeopardyChallenge {
             PointValues[activeRow] + " POINTS",
             1, GardenPixels.Gold);
 
-        string[] labels = { "A", "B", "C", "D" };
         float btnW   = (BoardArea.width - 50) * 0.5f;
         float btnH   = 48f;
         float gapX   = 10f;
@@ -380,23 +407,7 @@ public static class JeopardyChallenge {
 
             bool selected = answeredThisQ && isCorrect;
 
-            if(GardenPixels.Button(r, q.options[i], !answeredThisQ, selected, 1) && !answeredThisQ) {
-                chosenAnswer  = i;
-                answeredThisQ = true;
-                wasCorrect    = isCorrect;
-                if(wasCorrect) {
-                    totalScore += activePoints;
-                    feedback    = "CORRECT! +" + activePoints + " POINTS.";
-                } else {
-                    feedback = "NOT QUITE. THE ANSWER WAS " + labels[q.correct] + ".";
-                }
-                answered[activeRow] = true;
-            }
-
-            if(answeredThisQ && isChosen && !isCorrect) {
-                GardenPixels.Fill(new Rect(r.x + 3, r.y + 3, r.width - 6, r.height - 6), new Color(GardenPixels.Coral.r, GardenPixels.Coral.g, GardenPixels.Coral.b, 0.55f));
-                GardenPixels.Text(new Rect(r.x + 4, r.y + (r.height - 7) * 0.5f, r.width - 8, r.height), q.options[i], 1, GardenPixels.Cream, true);
-            }
+            if(GardenPixels.Button(r,q.options[i],!answeredThisQ,selected,1,answeredThisQ && isChosen && !isCorrect)) SubmitAnswer(i);
         }
 
         if(answeredThisQ && !wasCorrect) {
@@ -415,18 +426,8 @@ public static class JeopardyChallenge {
         }
 
         if(answeredThisQ) {
-            bool allDone = answered[0] && answered[1] && answered[2];
-            string contLabel = allDone ? "SEE FINAL SCORE" : "CONTINUE";
-            if(GardenPixels.Button(
-                    new Rect(BoardArea.x + 150, BoardArea.y + 342, 300, 40),
-                    contLabel, true, true, 2)) {
-                showHint  = false;
-                hintText  = "";
-                phase     = Phase.Board;
-                feedback  = allDone
-                    ? "FINAL SCORE: " + totalScore + " POINTS."
-                    : "PICK YOUR NEXT QUESTION.";
-            }
+            string contLabel=totalScore>=TargetScore?"COMPLETE CHALLENGE":CategoryDone(catIndex)?"CHOOSE NEXT CATEGORY":"BACK TO QUESTIONS";
+            if(GardenPixels.Button(new Rect(BoardArea.x+150,BoardArea.y+342,300,40),contLabel,true,true,1)) ContinueAfterAnswer();
         }
     }
 }

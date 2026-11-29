@@ -52,20 +52,20 @@ public static class GardenPixels {
             Fill(new Rect(p.x,p.y,4,4),Gold);
     }
 
-    public static bool Button(Rect r,string text,bool enabled=true,bool selected=false,int textSize=2){
+    public static bool Button(Rect r,string text,bool enabled=true,bool selected=false,int textSize=2,bool incorrect=false){
         bool hover=enabled&&r.Contains(Event.current.mousePosition);
         bool previous=GUI.enabled; GUI.enabled=previous && enabled;
         bool clicked=GUI.Button(r,GUIContent.none,GUIStyle.none);
         GUI.enabled=previous;
-        Color face=selected?Gold:(hover?Teal:Deep);
+        Color face=incorrect?Coral:selected?Gold:(hover?Teal:Deep);
         Fill(new Rect(r.x,r.y+4,r.width,r.height),Ink);Fill(r,Ink);
         Fill(new Rect(r.x+3,r.y+3,r.width-6,r.height-6),face);
-        Fill(new Rect(r.x+3,r.y+3,r.width-6,3),selected?Cream:(hover?Sky:Moss));
+        Fill(new Rect(r.x+3,r.y+3,r.width-6,3),incorrect||selected?Cream:(hover?Sky:Moss));
         GUIStyle style=TextStyle;
         style.fontSize=textSize<=1?16:20;
         style.fontStyle=FontStyle.Bold;
         style.alignment=TextAnchor.MiddleCenter;
-        style.normal.textColor=selected?Ink:!enabled?Sky:Cream;
+        style.normal.textColor=incorrect||selected?Ink:!enabled?Sky:Cream;
         GUI.Label(new Rect(r.x+5,r.y+2,r.width-10,r.height-4),text,style);
         return clicked;
     }
