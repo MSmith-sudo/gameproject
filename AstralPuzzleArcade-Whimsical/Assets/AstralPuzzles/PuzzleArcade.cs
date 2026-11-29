@@ -305,7 +305,7 @@ public class PuzzleArcade : MonoBehaviour {
             GardenPixels.Sprite(menuIcons[i], new Vector2(rowX+cardW/2f, rowY+40f), 3);
             GardenPixels.Text(new Rect(rowX+6, rowY+74, cardW-12, 42), titles[i], 1, GardenPixels.Cream, true);
             if(GardenPixels.Button(new Rect(rowX+6, rowY+122, cardW-12, 36),
-                completed[i] ? "BLOOMED" : "EXPLORE", true, completed[i], 1))
+                completed[i] ? "COMPLETED" : "EXPLORE", true, completed[i], 1))
                 Begin((Room)(i+1));
         }
 
