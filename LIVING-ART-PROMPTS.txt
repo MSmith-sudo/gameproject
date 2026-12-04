@@ -1,0 +1,49 @@
+NEW ART IN THIS REVISION
+
+Built-in image generation produced new original pixel-art interpretations of
+the supplied references. The reference files themselves were read only.
+
+RILEY REFERENCES
+1000_F_566586737_X09gRRFYXGwTF3k4S0KCVzNnLAyZF5nz.jpg: explorer design cues.
+Existing Adventurer.png: game rendering style, scale and animation grid.
+Prompt: Create a new original green-haired female explorer, cream shirt, teal
+clothing, brown boots and satchel. Match the existing purple-haired adventurer's
+pixel proportions and right-facing side view. Exactly 4x4 equal cells, transparent
+alpha, no labels/grid/background. Row 1 idle and three walking strides; row 2
+jump preparation, rising, falling, looking up; row 3 crouch idle, two low walks,
+slide; row 4 four compact forward roll poses. Consistent baseline and full-body
+poses, clear gutters. Original character inspired by the reference design.
+Output: Assets/LivingRuins/Resources/LivingRuins/Riley.png
+
+ENEMY REFERENCES
+1747623572676u_w_800x800.webp: tree-spirit concept.
+1747623688126q_w_800x800.webp: lantern-ghost concept.
+Existing ForestTiles.png: game pixel-art palette and rendering.
+Prompt: New original enemy sheet, four columns/two rows, transparent alpha,
+no labels/grid/background. First row: mossy hooded teal ghost carrying a cyan
+lantern, idle, wind-up, orange warning wind-up, rightward charge. Second row:
+dark mossy stump with violet leaves/purple eyes, neutral, two walking steps,
+collapsed defeat. Chunky pixel edges matching the ruins, complete isolated
+figures within equal cells, consistent scale/baseline and clear gutters.
+Output: Assets/LivingRuins/Resources/LivingRuins/Enemies.png
+
+LOOT REFERENCES
+Free-Game-Coins-Sprite-Sheets-1.jpg: numeral, heart and star coin concepts.
+glowing-mana-crystal-shard.png: glowing cyan shard concept.
+Existing ForestTiles.png: game style/palette.
+Prompt: Original pixel-art collectibles, exactly four columns/three rows,
+transparent alpha, no labels/grid/background. Row 1 four spin views of gold
+1-coins; row 2 four spin views of rose-gold heart coins; row 3 three pale-gold
+star-coin views plus a cyan shard on a tiny mossy stone base. Clear large
+symbols, consistent coin diameter, crisp glints and separated equal cells.
+Output: Assets/LivingRuins/Resources/LivingRuins/Loot.png
+
+LEVEL MUSIC
+mondamusic-ethnic-tribal-jungle-music-597218.mp3, supplied by the user.
+Displayed credit: MondaMusic / Ethnic Tribal Jungle Music (based on filename).
+The MP3 is copied unchanged to Resources/LivingRuins/JungleMusic.mp3.
+The original Alex Morgan menu track and previous background art are retained.
+Keep the original creator/download information with your project materials.
+
+Living-Ruins-Art-Preview.png and Living-Ruins-Level-Map.png/.svg are visual
+design artifacts drawn from the generated assets. They are not in-engine captures.

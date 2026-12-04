@@ -1,0 +1,85 @@
+LIVING RUINS UPDATE: see GAMEPLAY-CODE-EXPLAINED.txt for the new coin, enemy,
+character, shard and music systems. The base movement/geometry explanation
+below remains useful; the old optional-crystal loop has been replaced.
+
+HOW THE PLAYER AND LEVEL FIT TOGETHER
+
+PlayerMovement2D.cs - the movement foundation
+The existing controller now lives in BuriedShardsPlatformer so it does not
+collide with another project's global PlayerMovement2D class. It retains walk,
+run, jump, crouch charge, slide and roll behavior. Update reads keys and queues
+one-time requests. FixedUpdate applies velocity on the physics clock.
+Configure gives it the layer mask and speeds used by the level plan.
+InputBlocked prevents movement during fades/pause/completion. Respawn clears
+old velocity, charge and action timers, restores standing size, and teleports
+to a safe checkpoint position. This avoids keeping a roll after a retry.
+
+RuinsLayout.cs - the single source of truth for the map
+Each Ledge stores name, centre X, SURFACE Y, width and whether its approach is
+intended as a charged jump. The geometry builder and map/test tooling read
+these coordinates. Edit these values to move or resize the actual platforms.
+CheckpointFeet and CrystalFeet hold explicit foot-level positions.
+The current calibration is walk 5, run 8, normal jump speed 12, high-jump 17,
+gravity scale 3, standing height 1.8 and width 0.8 world units.
+Ideal jump rise is speed squared / (2 * gravity): roughly 2.45 units normal
+and 4.91 charged. Ordinary rises are 1.8, charged rises are 3.7 and 3.8.
+Changing gravity/jump values also changes which platform gaps are reachable.
+
+RuinsSprites.cs - slicing and anchoring the derived art
+The player sheet is 4 columns by 4 rows; terrain is 4 columns by 2 rows.
+Generated texture sizes need not divide evenly by four, so each cell edge is
+computed independently using integer division. Alpha bounds remove padding.
+Every frame uses the same pixels-per-unit derived from the idle frame's height,
+and a bottom-centre pivot. That keeps the character's feet anchored during
+pose changes. Destroying the scene releases the runtime-created Sprite objects.
+RuinsTextureImport.cs enables readable, point-filtered PNGs before slicing.
+
+RuinsCharacterAnimation.cs - choose a pose from controller state
+Priority is roll, slide, crouch, airborne, look up, moving, idle. This prevents
+a running pose overwriting the roll pose in the same frame.
+Frames 0-3: idle and walking (running uses the same gait at a higher rate).
+Frames 5/6: rising/falling. Frame 7: look up. Frames 8-10: low idle/walk.
+Frame 11: slide. Frames 12-15: rolling. Frame 4 is a spare low preparation pose.
+The sprite flips horizontally based on actual movement. It tints slightly gold
+when a high jump is ready. Generated low silhouettes are capped at crouch-collider
+height, so the visible head fits the 1.15-unit passage.
+The movement controller's old placeholder-squash Visual slot is left empty;
+the animation script handles real low poses instead of shrinking them twice.
+
+VerticalRuinsStage.cs - create the level and manage an attempt
+Awake loads sprites and creates platforms, hanging stone arches, decorations,
+checkpoints, optional crystals, player and camera. The saved scene holds this
+bootstrap component rather than hundreds of manually maintained objects.
+Platform colliders are 0.6 units thick with their top exactly at the layout Y.
+Raised ledges use PlatformEffector2D, so you jump upward through them and land
+on their top. The two hanging arches are ordinary solid colliders with 1.15
+units of clearance: 1.8-unit standing bodies cannot pass, 0.99-unit crouches can.
+Tall masonry above the passages prevents using a low roof to skip the charged
+jump section. Decorative trees/towers/gates have no colliders.
+
+Checkpoints activate only when grounded nearby. Falling below the stage or
+outside its horizontal limits respawns you at the latest safe foot position.
+R does the same manually. Only higher checkpoints replace your current one.
+LivingLevel supplies coin/enemy/shard rules; all six shards unlock the summit.
+Standing at the summit gate after claiming all six shards completes the level and opens its destination panel.
+
+The camera follows height with SmoothDamp, looks higher while Up is held,
+and adjusts horizontal framing for narrower windows. The scene uses a landscape
+camera; portrait/mobile layouts are not designed or tested here.
+Pausing stops the player body's simulation rather than freezing global time,
+so scene fades can continue normally. Pause/completion offers title/arcade routes.
+
+RETRO MENU INTEGRATION
+Start Your Quest now targets BuriedShardsVerticalRuins. The MP3 continues into
+the climb and puzzle arcade on the existing persistent music/fade service.
+The summit has a Puzzle Arcade button. Puzzle Mode on the title is unchanged.
+The existing 13-puzzle code and its saved completion behavior are preserved.
+
+SAFE TUNING EXERCISE
+Increase one ledge's width in RuinsLayout, play, then restore it. Next change
+camera orthographicSize from 6.8 to 7.5 to see more of the climb. Finally tune
+the normal jump speed and compare the reachable height with v*v/(2*g).
+Retest both charged ledges whenever changing jump speed, gravity or collision size.
+
+Unity's platform effector reference:
+https://docs.unity.com/en-us/engine/6000.5/script-reference/unityengine/platformeffector2d

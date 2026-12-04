@@ -1,0 +1,113 @@
+LIVING RUINS - RULES YOU CAN CHANGE YOURSELF
+
+AdventureRules.cs: keep gameplay rules separate from drawing
+RunData owns health, score, coin counts, activity counters, pickup flags,
+defeated enemies, shard completion, puzzle assignments and safe-return data.
+It contains ordinary C# methods so its behavior can be tested without Unity.
+Collect returns false for an already collected item or a heart at full health.
+Defeat and SolveShard check their flags before awarding score: this prevents
+repeated contact, retries or puzzle reloads from awarding duplicate points.
+Hero is only a visual choice; the same rules apply to Oli and Riley.
+
+Coin movement formulas
+JumpMultiplier = 1 + 0.35 * coins / (coins + 20)
+RollMultiplier = 1 + coins / (coins + 20)
+Every demo 1-coin improves both values. The fraction approaches one slowly,
+giving diminishing returns rather than a hard per-coin cutoff. This protects
+the level from unlimited growth while keeping each available coin worthwhile.
+Change 0.35 to tune the jump benefit, and 20 to tune how quickly benefits grow.
+The jump bonus multiplies initial vertical speed, not gravity. Since ideal
+height is speed squared / (2 * gravity), a 17.5% speed bonus gives about 38%
+more height. The roll bonus multiplies duration, so it travels farther at the
+same roll speed. The slide is unchanged.
+
+PlayerMovement2D.cs: events connect movement to play history
+Jumped reports ordinary/charged jumps only when a real jump is executed.
+RollStarted fires once when a roll begins, not every animation frame.
+LivingLevel subscribes to these events to count actions for puzzle selection.
+SetProgressMultipliers applies coin benefits. ApplyImpulse cancels the current
+action and applies damage knockback or a successful tree-stomp bounce.
+The base walk/crouch/charge/slide/roll code remains explained in the level guide.
+
+CombatRules.cs section and enemy brains (inside AdventureRules.cs)
+CombatRules.Resolve is the single attack-type table:
+Lantern + rolling -> enemy defeat; every other contact -> player hurt.
+Tree + descending top contact, without roll/slide -> enemy defeat.
+All other Tree contacts -> player hurt. Normal/high jumps share stomp rules.
+The caller supplies contact geometry, keeping the immunity logic easy to test.
+LanternBrain uses Idle, Windup (1.6s), Charge (0.65s), Recover (1.2s).
+Its direction is committed at wind-up start, giving you time to react.
+EnemyMotion.Patrol moves a tree at fixed speed, clamps its patrol range and
+reverses direction at either end. Rendering uses the new matching sprite frames.
+
+LivingLevel.cs: connect rules to the scene
+Initialize builds the coin, shard and enemy visuals and restores run flags.
+Tick animates pickups, advances enemy brains/patrols, checks proximity pickups,
+compares the player's collider with enemy rectangles, and updates the HUD.
+Descending top contact uses previous foot height plus downward velocity;
+side contact cannot masquerade as a successful stomp.
+A 1.3-second damage protection window avoids draining all five health points
+from repeated frames of one contact. Checkpoint/spawn protection is 1.6 seconds.
+Defeated enemies fade and stop interacting. Tree defeats use the collapsed pose.
+Invulnerability flashes the player's sprite. Hearts remain usable if not needed.
+
+AdaptivePuzzleSelector: the AI-style model
+It is deterministic behavior-based selection, not machine learning or an API.
+Each of the 13 types gets a score. Coin-heavy play favors Cipher/Sudoku/Riddles;
+jump-heavy play favors Momentum, and charged jumps favor Constellations/Mirrors;
+roll-heavy play favors Maze/Elements/Memory; enemy-heavy play favors Catapult,
+Jeopardy/Tower. Mixed behavior combines those weights.
+Unused puzzle types are considered first. Tiny deterministic tie-breaks avoid
+unstable choices without hidden online randomness. The default opening is Dial.
+The model chooses a puzzle TYPE; it does not generate new puzzles or learn weights.
+To tune it, edit the weights array and rerun the rules checks / play-test.
+
+ShardChallenge.cs: enter, solve and return
+Begin freezes the type/reason when a shard is first investigated. Later retries
+reuse it. PuzzleArcade.Start opens the assigned room directly. Win reports the
+room's index, and PuzzleWon awards a shard only when that index matches the
+active assignment. Free arcade wins do not count toward the adventure.
+Early return leaves the shard unclaimed. A win sets its flag and awards +500
+exactly once. ReturnToLevel uses the normal fade service and the existing level
+scene. The level consumes the safe-return location and rebuilds actors/items
+from RunData. It then clears only the active puzzle request, not the run.
+The safe pad avoids respawning at standing height inside a low stone passage.
+
+Compass tiers
+1: cardinal direction, rough range rounded to 10 units.
+2: eight directions, range rounded to 5 units.
+3: eight directions, range rounded to 2 units.
+4: 15-degree directions, range rounded to 1 unit.
+5: exact direction, range rounded to 0.1 unit.
+Distances have a minimum displayed step, keeping weak signals coarse when close.
+The nearest target is recalculated from all six unclaimed shard positions.
+Both arrow angle and distance use world coordinates, independent of the camera.
+
+LivingLayout.cs: placement data
+Contains 24 1-coins, five star coins, four hearts, six shard pads and six enemy
+patrol ranges. Move those coordinates to change the demo without rewriting
+the rules. Keep shard pads clear at standing height; they are return positions.
+Enemy patrol limits describe enemy CENTRES; account for their half-width and
+the player's body when placing them near edges or low passages.
+
+Character choice and artwork
+RetroTitleScreen opens the Oli/Riley chooser before loading the quest. It stores
+the last choice in PlayerPrefs and creates a fresh RunData. RuinsSprites chooses
+the matching 4x4 sheet and normalizes its idle height to the same collision size.
+Riley uses the same animation indices as Oli. LivingSprites slices a 4x2 enemy
+sheet and a 4x3 loot sheet. Point filtering, readable alpha and integer cell edges
+are configured by LivingTextureImport. Thin spinning coin frames retain their
+relative width so the edge views do not stretch into full-width discs.
+
+Music and score
+RetroSceneFlow.PlayMusic accepts an optional resource path. Title/free arcade
+request the original track, while the level/attached puzzles request JungleMusic.
+Calling it without a new path keeps the current clip, preserving playback over
+scene transitions. Existing saved volume and mute apply to either clip.
+Lantern = 150, Tree = 100, solved shard = 500. Coins affect their own counters,
+health or compass rather than adding score. Max demo defeat/shard score is 3750.
+
+Try this exercise: change LanternBrain's wind-up from 1.6 to 2.0 and compare
+reaction time. Next adjust the coin denominator from 20 to 30 and compare how
+many coins noticeably change a jump. Finally change one selector weight and
+look at the Console explanation when investigating the next unassigned shard.

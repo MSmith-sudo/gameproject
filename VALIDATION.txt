@@ -1,0 +1,55 @@
+LIVING RUINS REVISION - VALIDATION
+
+PASSED
+- 36 checks run against the actual AdventureRules and ShardChallenge sources.
+  They cover pickup idempotence, every demo 1-coin improving movement, diminishing
+  returns, healing/full-health hearts, health bounds, compass tiers, duplicate
+  enemy score, all attack immunities, lantern wind-up/charge/recovery timing,
+  tree patrol bounds, behavior-based choices, unique assignments, compass angle
+  and distance precision, stable retry assignment, wrong-puzzle rejection,
+  single shard/score awards, return-state preservation and new-character reset.
+  Scene navigation is a test double; no native Unity scene loading is claimed.
+- Complete Editor source and runtime source compile against Unity 6000.6.3f1
+  assemblies. Runtime compilation is checked with both old keyboard input and
+  ENABLE_INPUT_SYSTEM. All three compilations pass with zero errors/warnings.
+- Asset checks: Riley has 16 nonempty frames, enemies eight, loot twelve;
+  all three sheets have genuine alpha transparency. Point/readable import
+  metadata and unique GUIDs are checked.
+- Integration checks: all three saved scene routes, 13 selector/arcade index
+  matches, direct challenge entry, matching-win award, level return hooks,
+  standing-safe return positions, six shards/six enemies, both hero choices,
+  required components/resources and scene-specific track selection are present.
+- The level MP3 is an exact copy of the supplied file. Existing puzzle modules
+  retain their previous mechanics. The art board and revised placement map
+  were visually inspected; they are illustrations, not Play-mode captures.
+
+LIMITS
+These checks do not play the game in Unity. Native collision timing, actual
+input, sprite appearance, importing, audio playback, scene transitions and
+desktop builds still need play-testing. Rules tests exercise gameplay logic,
+not the native rendering/physics engine. The previous simplified base-route
+check does not validate combat or all coin-upgraded trajectories.
+
+PLAY-TEST BEFORE SUBMISSION
+1. Import/open in Unity 6000.6.3f1. Clear any Console import/compiler errors.
+2. Start quests as Oli and Riley. Check identical controls, pose selection,
+   sprite flipping and collision size. Confirm a fresh chooser start resets run.
+3. Collect 1-coins and compare regular/high jumps and roll distance. Collect
+   all five star coins and check arrow/range become progressively more precise.
+4. Take damage, collect a heart, then approach another at full health: it should
+   stay in the world. Verify zero health returns to checkpoint with five health.
+5. Roll into lanterns. Try stomps/slides: enemy survives and player loses health.
+   Watch the full wind-up, charge direction, recovery and no repeated scoring.
+6. Stomp trees from ordinary/high jumps. Try rolling/sliding/side contact: tree
+   survives and player loses health. Check patrol edges and stomp bounce.
+7. Investigate all six shard pads with F. Try differing play styles. Check type
+   and explanation in the Console. Return early and retry: same assignment.
+8. Solve an attached puzzle and claim/return. Check +500 once, claimed marker
+   gone, same health/coins/score/checkpoint/dead enemies, safe standing location.
+   Repeat across all six. No rewards should come from unrelated free arcade wins.
+9. Claim all six and reach the summit. Confirm the finish panel. New quest resets
+   run state; plain checkpoint retries do not restore picked coins/dead enemies.
+10. Check menu music versus jungle music, looping, volume/mute and fade behavior
+    between level and attached puzzles. Test in a desktop build as well as Editor.
+11. Check HUD/readability at 1280x720 and 1920x1080, pause/resume, and repeated
+    clicks during fades. Ensure neither direct input nor timers leak through.

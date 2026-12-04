@@ -1,0 +1,92 @@
+THE BURIED SHARDS - LIVING RUINS DEMO
+
+OPEN THE PROJECT
+1. Extract the ZIP. Add the extracted folder in Unity Hub with Unity 6000.6.3f1.
+2. Wait for scripts, PNGs and audio to import. Open:
+   Assets/BuriedShardsRetro/Scenes/BuriedShardsRetroTitle.unity
+3. Press Play, choose Start Your Quest, then choose Oli or Riley.
+4. Explore Canopy Ascent, collect coins, defeat enemies, and investigate the
+   six blue shard markers. Claim all six shards to unlock the summit finish.
+The three saved scenes and build list are already connected. No installer is
+required. Profiles overriding the shared scene list must enable all three scenes.
+
+CHARACTERS
+Oli: the existing purple-haired adventurer.
+Riley: a new green-haired explorer adapted to the same pixel-art movement sheet.
+Both have the same collision box and movement. Your last choice is remembered;
+starting a quest from the chooser begins a fresh run, inventory and score.
+
+CONTROLS
+A/D or Left/Right: move. Shift: run. Space: jump.
+S/Down: crouch; hold for 0.8s, then press Space while still holding crouch to
+high jump. Running then newly pressing Down starts a slide. E: roll.
+F: investigate a nearby shard while grounded. Up/W: look up. R: checkpoint retry.
+Esc: pause/resume or choose another mode. Puzzles retain their own original
+mouse/keyboard controls, and have Return to Level / Claim Shard buttons.
+
+COINS
+1-coin: adds one to your 1-coin total. Every collected 1-coin improves jump
+strength and roll duration, with diminishing returns to keep movement manageable.
+There is no hard cutoff within this demo. At 20 1-coins: jump speed is +17.5%
+and roll duration +50%; jump HEIGHT rises by about 38% because height depends
+on speed squared. At 24: roughly +19.1% jump speed and +54.5% roll duration.
+Bonuses affect ordinary AND charged jumps. Rolling speed itself stays unchanged.
+Heart coin: restores one of five health points. It is left in the world while
+you are at full health, so you can return for it after taking damage.
+Star coin: improves the nearest-unclaimed-shard compass over five tiers, from
+coarse cardinal directions and rough range to an exact arrow and 0.1-unit range.
+The compass ignores claimed shards. Five star coins are placed along the route.
+
+ENEMIES
+Ghastly Lanterns: watch for a long 1.6-second wind-up and orange warning pose,
+then a short committed charge. Roll into them to defeat them (+150 score).
+Jumping onto them and sliding into them do not defeat them and cause damage.
+Tree Spirits: patrol predictable left/right ranges. Descend onto their heads
+from a jump or high jump to defeat them (+100 score), then bounce upward.
+Rolls, slides and side contact do not defeat them and cause damage.
+There are three of each type. Each enemy can award score only once per run.
+Taking damage gives a short protection window; the character flashes while
+protected. At zero health you return to your checkpoint with full health.
+R/fall retries preserve existing health; they are not free healing actions.
+
+SIX ADAPTIVE SHARDS
+Stand near a blue marker and press F. Its assigned puzzle opens directly in
+the existing arcade. Solve that puzzle, then Claim Shard / Return to Level.
+A completed attached puzzle claims that shard and adds 500 score only once.
+Returning early does not claim it; you can retry. The return puts you on the
+same shard's known standing-safe pad, preserving health, coins, score, defeated
+enemies, checkpoint and claimed shards. Living enemy patrols restart on reload.
+Puzzles reset their current attempt on retry, but the assigned TYPE stays fixed.
+
+The selector is an explainable AI-style rule model, NOT a trained neural model
+or online service. It scores the 13 existing puzzle types using pickups, jumps,
+charged jumps, rolls and enemy defeats. It avoids repeating an already assigned
+puzzle across the six shards. The selected type/reason is retained, logged in
+Unity's Console, and used by the arcade. See GAMEPLAY-CODE-EXPLAINED.txt.
+Normal Puzzle Mode remains free play; it cannot award campaign shards or score.
+
+MUSIC
+The original Alex Morgan track remains on the title and free-play arcade.
+The supplied MondaMusic Ethnic Tribal Jungle Music loops over the level and
+its attached shard puzzles. Existing volume/mute controls affect both tracks.
+Scene transitions still fade, and the jungle track does not restart when
+moving between the level and an attached puzzle.
+
+RUN LIFETIME
+The live adventure survives scene changes within the same Play session/game
+process. It is not a disk-backed campaign save. Starting a fresh quest or
+quitting/restarting begins a new run. The arcade's independent completion marks
+and audio preferences retain their previous local-save behavior.
+
+FILES TO REVIEW
+Living-Ruins-Art-Preview.png: the new character, enemies and collectible art.
+Living-Ruins-Level-Map.png / .svg: revised six-shard/enemy/coin placement map.
+GAMEPLAY-CODE-EXPLAINED.txt: rules, state flow and tuning explanations.
+VALIDATION.txt: performed checks and required Unity play-testing.
+LIVING-ART-PROMPTS.txt: reference roles and generation prompts.
+
+All new assets/code live under Assets/LivingRuins. The existing movement,
+stage, title and arcade dispatcher contain the integration hooks. No duplicate
+copies of those classes should be imported into the same project.
+Use a backup before merging Assets into a teammate's existing project.
+The required modules and Ground/Player layers are already set in this copy.

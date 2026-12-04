@@ -1,0 +1,30 @@
+Base project: gameproject-main.zip supplied by the user.
+Earlier menu integration: the Buried Shards retro title-screen kit from this chat.
+Included puzzle scripts/metas and GardenBackdrop originate from the supplied
+project. Existing puzzle renderer is retained; retro bitmap renderer is separate.
+TowerBuilder has a small panel layout adjustment. PuzzleArcade, MazeEscape,
+ArcadeBuilder and new integration/support scripts contain the merge changes.
+Source ZIPs and the earlier output packages have not been modified.
+
+Music: alex-morgan-game-level-pixel-quest-loop-578505.mp3 supplied by the user,
+described as from Pixabay. Displayed credit is based on its filename:
+Game Level Pixel Quest Loop - Alex Morgan / Pixabay.
+Keep the original track-page/license download information when publishing.
+
+Temple background: reused from the previous menu kit, originally adapted with
+built-in image generation from The Buried Shards Main Menu.pdf supplied by the
+user. No additional image generation or external font was needed for this merge.
+
+PNG previews are independently rendered layout illustrations. The implemented
+Unity screens have live buttons and state; these PNGs are not in-engine captures.
+
+Excluded from this clean project: Library, Temp, obj, build outputs, editor logs,
+.git history, credentials and machine-specific user preferences.
+
+VERTICAL REVISION: derived sprite sheets from the two new user references
+are documented in ART-SOURCES-AND-PROMPTS.txt. Start Your Quest now opens the
+vertical level; earlier preview assets remain available for reference only.
+
+LIVING RUINS REVISION: new Riley/enemy/loot interpretations and the supplied
+MondaMusic level track are listed in LIVING-ART-PROMPTS.txt. The current map
+is Living-Ruins-Level-Map. Earlier optional-crystal previews are superseded.
